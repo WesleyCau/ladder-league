@@ -442,4 +442,18 @@ test("fixed rounds for eights and nines, slots in pool order", () => {
   throwsCode(() => L.apply(st, "league.update", { schedule: "random" }, true), "invalid");
 });
 
+test("availability: a night that has started takes no more answers", () => {
+  const st = league(8), ids = Object.keys(st.players);
+  L.apply(st, "season.set", { dates: ["2026-12-07", "2026-12-14"] }, true);
+  const sid = L.apply(st, "session.create", { date: "2026-12-07" }, true).id;
+  L.apply(st, "avail.set", { date: "2026-12-07", pid: ids[1], v: "out" }, false);            // still being set up: answers count
+  ids.forEach(pid => L.apply(st, "session.attend", { sid, pid, on: true }, true));
+  L.apply(st, "session.assign", { sid }, true);
+  L.apply(st, "session.start", { sid }, true);
+  throwsCode(() => L.apply(st, "avail.set", { date: "2026-12-07", pid: ids[2], v: "out" }, false), "started");
+  L.apply(st, "avail.set", { date: "2026-12-14", pid: ids[2], v: "out" }, false);            // a later night is still open
+  L.apply(st, "session.unstart", { sid }, true);
+  L.apply(st, "avail.set", { date: "2026-12-07", pid: ids[2], v: "out" }, false);            // back in setup: open again
+});
+
 console.log(`${passed} passed`);
