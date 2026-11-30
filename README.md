@@ -27,7 +27,7 @@ The site in `docs/` picks the mode itself: Firebase if `docs/config.js` has the 
 6. Open the site, go to **Organiser**, and create the organiser account. The first account created becomes the organiser; nobody else can claim it afterwards.
 7. To bring in an existing league, **Organiser > Settings > Load a league file**.
 
-**Organiser login is switched off for now.** `openOrganiser: true` in `docs/config.js` plus the open rules in `database.rules.json` mean anyone with the link can use the organiser tools, so save a copy (Organiser > Settings) before each session.
+**The Organiser tab asks for a password, which is the league code.** `openOrganiser: true` in `docs/config.js` means there is no organiser account: the page asks for the league code once per device (Lock forgets it) and the database checks it. It keeps people from wandering into the organiser tools, but anyone who knows the code can get in, and the database rules treat every device with the code alike, so save a copy (Organiser > Settings) before each session.
 
 To switch the login back on: set `openOrganiser: false`, publish `database.rules.login.json` in the Rules tab, and sign in with the organiser account. With those rules anyone can read the league and enter scores during a live session, and only the organiser account can change players, pools, sessions or finished scores. The Firebase config values are not secret; the database rules are what protect the data.
 
